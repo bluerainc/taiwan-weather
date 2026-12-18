@@ -175,9 +175,9 @@ function outfit(j){const lo=Math.round(j.lo)+bodyAdj(),hi=Math.round(j.hi)+bodyA
 const RW=['不用帶傘','帶折傘備用','建議帶傘'];
 const UMB='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 12a9 9 0 0 1 18 0z" fill="currentColor"/><path d="M12 12v7a2 2 0 0 1-4 0"/></svg>';
 const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const ANIM={rain:['rain-anim.webp','rain.png'],drizzle:['drizzle-anim.webp','drizzle.png'],mild:['mild-anim.webp','wave.png']};
-function bear(j,o){const w=j.gust>=13.9;if(j.r==2)return[w?'windy':'rain',w?'風雨都大，熊熊穿雨衣抓緊帽子':'熊熊穿上雨衣'];if(w)return['windy','風很大，熊熊抓緊帽子'];if(o.lv>=4)return['cold','熊熊包得暖暖的'];if(o.lv>=2)return['jacket','熊熊穿上外套'];if(o.hi>=30)return['hot','好熱，熊熊要防曬'];if(j.r==1)return['drizzle','熊熊伸手接雨滴'];return['mild','天氣舒服，熊熊穿洋裝']}
-const bearSrc=n=>'img/'+(ANIM[n]?ANIM[n][still?1:0]:n+'.png');
+const ANIM={rain:1,drizzle:1,mild:1,hot:1,cold:1,jacket:1};
+function bear(j,o){const w=j.gust>=13.9;if(j.r==2)return['rain',w?'風雨都大，熊熊穿雨衣撐傘':'大雨，熊熊穿雨衣撐傘'];if(o.lv>=4)return['cold','好冷，熊熊圍上圍巾'];if(w)return['jacket','風很大，熊熊拉緊外套'];if(o.lv>=2)return['jacket','熊熊穿上連帽外套'];if(o.hi>=30)return['hot','好熱，熊熊遮陽搧風'];if(j.r==1)return['drizzle','熊熊伸手接雨滴'];return['mild','天氣舒服，熊熊穿洋裝']}
+const bearSrc=n=>'img/'+n+(still?'-still.png':'-anim.webp');
 function label(){return P.i!=null?C[P.i][0]:'所在地（近'+C[near()][0]+'）'}
 function say(t){$('msg').hidden=!t;$('msg').textContent=t||''}
 function places(){$('place').innerHTML=(P.i==null?`<option value="g">${label()}</option>`:'')+C.map((c,i)=>`<option value="${i}">${c[0]}</option>`).join('');$('place').value=P.i??'g';
