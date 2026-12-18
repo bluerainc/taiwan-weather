@@ -52,7 +52,7 @@ svg.wi{width:1em;height:1em;vertical-align:middle}
   <div><div class="big" id="big"><span id="bigic"></span><span id="feel">--</span><sup>°C</sup></div>
    <p class="s" id="range" style="margin-top:6px">讀取中</p><p id="hl" style="font-weight:800;margin-top:2px"></p>
    <div id="umb">讀取中</div></div>
-  <img id="mascot" src="img/wave.png" alt="">
+  <img id="mascot" src="img/mild-anim.webp" alt="" width="291" height="307">
   <div class="wear"><svg viewBox="0 0 48 48"><path d="M17 6 6 12l4 10 4-2v22h20V20l4 2 4-10-11-6c-2 5-12 5-14 0z" fill="#22a9b8"/><path d="M17 6c2 5 12 5 14 0" fill="none" stroke="#fff" stroke-width="2.5"/><path d="M24 12v28" stroke="#fff" stroke-width="2"/></svg><div><span class="s">穿著建議</span><b id="wshort"></b><span id="wear" style="font-size:14px"></span></div></div>
  </div>
  <p class="s" id="why" style="margin:10px 4px 0"></p>
@@ -174,7 +174,10 @@ function outfit(j){const lo=Math.round(j.lo)+bodyAdj(),hi=Math.round(j.hi)+bodyA
  return{lv:out[0],hi,full:`穿${inn[1]}，${out[0]>1?'外搭'+out[1]:out[1]}。`,short:out[0]>1?coat:inn[0]+(out[0]?' + '+coat:''),line:inn[0]+(out[0]?' + '+coat:'')}}
 const RW=['不用帶傘','帶折傘備用','建議帶傘'];
 const UMB='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 12a9 9 0 0 1 18 0z" fill="currentColor"/><path d="M12 12v7a2 2 0 0 1-4 0"/></svg>';
-function bear(j,o){const w=j.gust>=13.9;if(j.r==2)return['rain','熊熊撐傘出門'];if(w)return['windy','風很大，熊熊抓緊帽子'];if(o.lv>=4)return['cold','熊熊包得暖暖的'];if(o.lv>=2)return['jacket','熊熊穿上外套'];if(o.hi>=30)return['hot','好熱，熊熊要防曬'];return['wave','天氣不錯，熊熊揮手']}
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const ANIM={rain:['rain-anim.webp','rain.png'],drizzle:['drizzle-anim.webp','drizzle.png'],mild:['mild-anim.webp','wave.png']};
+function bear(j,o){const w=j.gust>=13.9;if(j.r==2)return[w?'windy':'rain',w?'風雨都大，熊熊穿雨衣抓緊帽子':'熊熊穿上雨衣'];if(w)return['windy','風很大，熊熊抓緊帽子'];if(o.lv>=4)return['cold','熊熊包得暖暖的'];if(o.lv>=2)return['jacket','熊熊穿上外套'];if(o.hi>=30)return['hot','好熱，熊熊要防曬'];if(j.r==1)return['drizzle','熊熊伸手接雨滴'];return['mild','天氣舒服，熊熊穿洋裝']}
+const bearSrc=n=>'img/'+(ANIM[n]?ANIM[n][still?1:0]:n+'.png');
 function label(){return P.i!=null?C[P.i][0]:'所在地（近'+C[near()][0]+'）'}
 function say(t){$('msg').hidden=!t;$('msg').textContent=t||''}
 function places(){$('place').innerHTML=(P.i==null?`<option value="g">${label()}</option>`:'')+C.map((c,i)=>`<option value="${i}">${c[0]}</option>`).join('');$('place').value=P.i??'g';
@@ -191,7 +194,7 @@ function draw(){
  $('range').textContent=win?`白天最高氣溫・體感 ${r0(j.lo)}–${r0(j.hi)}°`:`現在氣溫・體感 ${r0(c?.apparent_temperature??j.mid)}°C`;
  $('hl').innerHTML=j.thi!=null?`<span class="hi">↑ ${r0(j.thi)}°</span>　<span style="color:var(--tl)">↓ ${r0(j.tlo)}°</span>`:'';
  $('umb').className='r'+j.r;$('umb').innerHTML=UMB+(j.r==2&&windy?'建議穿雨衣':RW[j.r]);
- $('mascot').src='img/'+bb[0]+'.png';$('mascot').alt=bb[1];
+ $('mascot').src=bearSrc(bb[0]);$('mascot').alt=bb[1];
  $('wshort').textContent=o.short;$('wear').textContent=o.full+(j.hi-j.lo>=7?'溫差大，洋蔥式穿法最保險。':'');
  $('why').textContent=(j.y?`${j.src.length} 個預報有 ${j.y} 個說會下雨`:`${j.src.length} 個預報都說雨量不多`)+(j.hard>=10?'，可能有短時大雨，穿防水鞋':'')+(windy?'，陣風強，傘容易開花':'')+'。';
  const ob=station();
