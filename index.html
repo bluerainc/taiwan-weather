@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>台灣即時天氣</title>
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
+<meta name="theme-color" content="#fff6ea"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<style>
+:root{color-scheme:light;--bg:#fff6ea;--card:#fff;--ink:#2b2a3a;--soft:#7a7486;--line:#f1e6d6;--or:#ff8a1f;--or2:#ffe7c9;--tl:#22a9b8;--tl2:#dff4f5;--rain:#2f7fe0;--sh:0 6px 18px rgba(170,110,40,.12)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "PingFang TC","Noto Sans TC","Noto Sans CJK TC","Microsoft JhengHei",sans-serif;padding-bottom:calc(80px + env(safe-area-inset-bottom))}
+h1,h2,p{margin:0}button,select,input{font:inherit;color:inherit}button{cursor:pointer;min-height:44px}
+:focus-visible{outline:3px solid var(--or);outline-offset:2px}[hidden]{display:none!important}
+main{max-width:520px;margin:auto;padding:calc(10px + env(safe-area-inset-top)) 16px 16px}
+.hd{text-align:center;font-size:24px;font-weight:900;padding:6px 0 12px}
+.card{background:var(--card);border-radius:22px;box-shadow:var(--sh);padding:16px;margin-top:14px}
+.card h2{font-size:18px;font-weight:900;margin-bottom:8px}.s{color:var(--soft);font-size:13px}
+svg.wi{width:1em;height:1em;vertical-align:middle}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<p id="msg" role="status" hidden style="background:#e2553f;color:#fff;padding:10px 16px;margin:0"></p>
+
+<style>
+.loc{display:flex;gap:8px;align-items:center}.loc select{flex:1;appearance:none;border:0;background:none;font-size:22px;font-weight:900;min-height:44px;padding:0 26px 0 28px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 22s7-7 7-12a7 7 0 0 0-14 0c0 5 7 12 7 12z' fill='%232b2a3a'/%3E%3Ccircle cx='12' cy='10' r='2.6' fill='%23fff'/%3E%3C/svg%3E") left center/22px no-repeat}
+.pill{border:0;border-radius:99px;background:var(--or2);color:#b5560a;font-weight:800;padding:0 14px;font-size:14px}
+#fav[aria-pressed=true]{background:var(--or);color:#fff}
+.favs{display:flex;gap:6px;overflow-x:auto;margin-top:2px}.favs button{flex:none;border:0;border-radius:99px;background:#fff;box-shadow:var(--sh);padding:0 14px;min-height:36px;font-size:14px}
+.seg{display:flex;background:#fff;border-radius:99px;padding:4px;margin-top:10px;box-shadow:var(--sh)}.seg button{flex:1;border:0;border-radius:99px;background:none;min-height:38px;font-weight:700;color:var(--soft)}
+.seg [aria-pressed=true]{background:var(--or);color:#fff}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) 46%;align-items:center;position:relative;overflow:hidden;background:linear-gradient(160deg,#fff 40%,#fff1dc)}
+.big{display:flex;align-items:center;gap:6px;font-size:58px;line-height:1;font-weight:900;font-variant-numeric:tabular-nums}.big sup{font-size:22px;margin-left:2px}
+.big svg{width:54px;height:54px}
+#mascot{width:100%;max-height:210px;object-fit:contain;filter:drop-shadow(0 8px 10px rgba(170,110,40,.18))}
+#umb{display:inline-flex;align-items:center;gap:6px;border-radius:99px;padding:8px 16px;font-weight:900;font-size:18px;margin-top:12px;background:#ffe9a8;color:#8a4b00}
+#umb svg{width:22px;height:22px}#umb.r0{background:var(--tl2);color:#11717c}#umb.r2{background:var(--or);color:#fff}
+.wear{display:flex;align-items:center;gap:12px;background:var(--tl2);border-radius:18px;padding:12px 14px;margin-top:12px;grid-column:1/-1}
+.wear svg{flex:none;width:40px;height:40px}.wear b{font-size:18px;display:block}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));text-align:center;gap:4px}
+.stats div+div{border-left:1px solid var(--line)}.stats b{display:block;font-size:20px;font-weight:900}.stats svg{width:16px;height:16px}
+.hrs{display:flex;overflow-x:auto;gap:4px;scroll-snap-type:x proximity}.hrs div{flex:none;width:58px;text-align:center;scroll-snap-align:start;padding:4px 0;border-radius:14px}
+.hrs div:first-child{background:var(--or2)}.hrs svg{width:30px;height:30px;display:block;margin:4px auto}.hrs b{font-size:16px}.hrs .p{color:var(--rain);font-size:12px;display:block;height:18px}
+.vt>div{display:grid;grid-template-columns:7em minmax(0,1fr) auto;gap:8px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}.vt>div:first-child{border:0}
+.yes{color:var(--rain);font-weight:900}
+.day{display:grid;grid-template-columns:5.2em 34px minmax(0,1fr) 6.6em;gap:8px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}.day:first-child{border:0}.day svg{width:30px;height:30px}
+.day i{font-style:normal;font-weight:800;font-variant-numeric:tabular-nums;text-align:right}.hi{color:var(--or)}
+</style>
+<main id="v-today">
+ <div class="loc"><select id="place" aria-label="選擇縣市"></select><button class="pill" id="fav" aria-pressed="false">☆ 關注</button><button class="pill" id="gps">定位</button></div>
+ <p class="s" id="upd" style="padding-left:28px"></p>
+ <div class="favs" id="favs"></div>
+ <div class="seg" id="seg"><button data-w="0" aria-pressed="true">12 小時內</button><button data-w="1">明天</button><button data-w="2">後天</button></div>
+ <div class="card hero">
+  <div><div class="big" id="big"><span id="bigic"></span><span id="feel">--</span><sup>°C</sup></div>
+   <p class="s" id="range" style="margin-top:6px">讀取中</p><p id="hl" style="font-weight:800;margin-top:2px"></p>
+   <div id="umb">讀取中</div></div>
+  <img id="mascot" src="img/wave.png" alt="">
+  <div class="wear"><svg viewBox="0 0 48 48"><path d="M17 6 6 12l4 10 4-2v22h20V20l4 2 4-10-11-6c-2 5-12 5-14 0z" fill="#22a9b8"/><path d="M17 6c2 5 12 5 14 0" fill="none" stroke="#fff" stroke-width="2.5"/><path d="M24 12v28" stroke="#fff" stroke-width="2"/></svg><div><span class="s">穿著建議</span><b id="wshort"></b><span id="wear" style="font-size:14px"></span></div></div>
+ </div>
+ <p class="s" id="why" style="margin:10px 4px 0"></p>
+ <div class="card"><div class="stats" id="stats"></div><p class="s" id="nowsrc" style="text-align:center;margin-top:8px"></p></div>
+ <div class="card"><h2>逐時預報</h2><div class="hrs" id="hours"></div></div>
+ <div class="card"><h2 id="vh">各國預報怎麼說</h2><p class="s" id="vs"></p><div class="vt" id="votes"></div></div>
+ <div class="card"><h2>7 天預報</h2><div id="days"></div><p class="s" style="margin-top:6px">以每天 07:00–21:00 計算，越後面越不準</p></div>
+</main>
+
+<style>
+.chips{display:flex;gap:6px;overflow-x:auto;padding:2px}.chips button{flex:none;border:0;border-radius:99px;background:#fff;padding:0 14px;min-height:38px;font-weight:700;box-shadow:var(--sh)}
+.chips [aria-pressed=true]{background:var(--or);color:#fff}
+.cty{display:grid;grid-template-columns:4.6em 36px 3.2em minmax(0,1fr) 18px;gap:8px;align-items:center;width:100%;text-align:left;border:0;background:none;border-top:1px solid var(--line);padding:8px 4px;font-size:17px}
+.cty:first-child{border:0}.cty b{font-weight:900}.cty svg{width:32px;height:32px}.cty .n{font-size:15px;font-variant-numeric:tabular-nums}.cty .n span{color:var(--or)}
+.cty.on{background:#fff4d6;border-radius:12px}.cty .u{grid-column:1/-1;font-size:13px;color:var(--soft);margin-top:-6px;padding-left:2px}
+</style>
+<main id="v-list" hidden>
+ <h1 class="hd">縣市天氣</h1>
+ <div class="chips" id="reg"></div>
+ <p class="s" id="ls" style="margin:10px 4px 0">讀取中…</p>
+ <div class="card" id="list"></div>
+</main>
+
+<style>
+#v-map{height:calc(100dvh - 80px - env(safe-area-inset-bottom));display:flex;flex-direction:column;max-width:520px;margin:auto;padding:calc(10px + env(safe-area-inset-top)) 16px 12px}
+.lay{display:grid;grid-template-columns:repeat(5,1fr);background:#fff;border-radius:18px;padding:4px;box-shadow:var(--sh);margin-bottom:10px}
+.lay button{border:0;background:none;border-radius:14px;font-size:13px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;color:var(--soft)}
+.lay svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.lay [aria-pressed=true]{background:var(--or);color:#fff}
+#v-map iframe{flex:1;border:0;width:100%;border-radius:22px;box-shadow:var(--sh);background:#cfe9f7}
+</style>
+<div id="v-map" hidden>
+ <h1 class="hd">風雨圖</h1>
+ <div class="lay" id="lay">
+  <button data-o="rain" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z"/></svg>降雨</button>
+  <button data-o="wind"><svg viewBox="0 0 24 24"><path d="M3 9h11a3 3 0 1 0-3-3M3 14h15a3 3 0 1 1-3 3M3 19h6"/></svg>風場</button>
+  <button data-o="radar"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>雷達</button>
+  <button data-o="satellite"><svg viewBox="0 0 24 24"><path d="m8 8 8 8M5 11l6-6 3 3-6 6zM13 19l6-6-3-3-6 6zM15 4a5 5 0 0 1 5 5"/></svg>衛星</button>
+  <button data-o="temp"><svg viewBox="0 0 24 24"><path d="M10 14V5a2 2 0 0 1 4 0v9a4 4 0 1 1-4 0z"/></svg>氣溫</button>
+ </div>
+ <iframe id="windy" title="Windy 風雨地圖" loading="lazy"></iframe>
+</div>
+
+<style>
+.body3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.body3 button{border:2px solid transparent;border-radius:18px;background:#fff8ee;padding:8px 4px;display:flex;flex-direction:column;align-items:center;position:relative}
+.body3 img{width:84px;height:84px;object-fit:contain}.body3 b{font-size:16px}.body3 [aria-pressed=true]{border-color:var(--or);background:#fff}
+.body3 [aria-pressed=true]::after{content:"✓";position:absolute;top:-8px;right:-6px;width:26px;height:26px;border-radius:50%;background:var(--or);color:#fff;font-weight:900;line-height:26px}
+.row{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--line)}.row:first-of-type{border:0}.row svg{flex:none;width:26px;height:26px;fill:none;stroke:var(--ink);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.row b{display:block}#key{width:100%;min-height:46px;border:2px solid var(--line);border-radius:14px;padding:0 12px;margin-top:8px;background:#fff}
+#save{width:100%;margin-top:10px;border:0;border-radius:14px;background:var(--or);color:#fff;font-weight:900}a{color:#c45f00}
+.favl button{border:0;background:var(--or2);border-radius:99px;padding:0 10px;min-height:32px;margin:6px 6px 0 0;font-size:14px}
+nav{position:fixed;inset:auto 0 0;background:#fff;border-radius:22px 22px 0 0;box-shadow:0 -4px 18px rgba(170,110,40,.12);padding-bottom:env(safe-area-inset-bottom)}
+nav div{display:flex;max-width:520px;margin:auto;height:72px}nav button{flex:1;border:0;background:none;font-size:13px;color:var(--soft);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+nav svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}nav [aria-current]{color:var(--or);font-weight:900}nav [aria-current] svg{fill:var(--or);stroke:var(--or)}
+</style>
+<main id="v-set" hidden>
+ <h1 class="hd">設定</h1>
+ <div class="card"><h2>體感與穿著偏好</h2><p class="s">依你的體感調整穿衣建議</p>
+  <div class="body3" id="body" style="margin-top:10px">
+   <button data-b="-3" aria-pressed="false"><img src="img/cold.png" alt=""><b>怕冷</b><span class="s">較易感到冷</span></button>
+   <button data-b="0" aria-pressed="true"><img src="img/jacket.png" alt=""><b>適中</b><span class="s">一般體感</span></button>
+   <button data-b="3" aria-pressed="false"><img src="img/hot.png" alt=""><b>怕熱</b><span class="s">較易感到熱</span></button></div></div>
+ <div class="card">
+  <div class="row"><svg viewBox="0 0 24 24"><path d="M12 22s7-7 7-12a7 7 0 0 0-14 0c0 5 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg><div><b>關注地點</b><span class="s">在「今天」頁按 ☆ 關注加入，點這裡的名稱可移除</span><div class="favl" id="favl"></div></div></div>
+  <div class="row"><svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><div style="flex:1"><b>中央氣象署授權碼（選填）</b><span class="s">加上氣象署縣市預報和最近測站實測。到<a href="https://opendata.cwa.gov.tw/" target="_blank" rel="noopener">開放資料平臺</a>免費申請，只存在這支手機裡。</span>
+   <input id="key" type="password" autocomplete="off" placeholder="CWA-…"><button id="save">儲存並更新</button><p class="s" id="saved" role="status"></p></div></div>
+  <div class="row"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg><div><b>資料來源與判斷方式</b>
+   <p class="s">美國 NCEP GFS、日本氣象廳 JMA、歐洲 ECMWF，經 <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>（CC BY 4.0，限非商業）；地圖由 <a href="https://www.windy.com/?25.053,121.526,5" target="_blank" rel="noopener">Windy.com</a> 提供；臺灣資料來自中央氣象署。</p>
+   <p class="s" style="margin-top:6px">模式時段雨量達 1 毫米、或氣象署降雨機率達 50%，算「說會下雨」。過半說會下或平均機率達 60% 建議帶傘；少數說會下或機率達 30% 建議帶折傘。外套看最低體感，內搭看最高體感。</p>
+   <p class="s" style="margin-top:6px">颱風、豪雨等警特報請以<a href="https://www.cwa.gov.tw/" target="_blank" rel="noopener">中央氣象署</a>為準。</p></div></div>
+ </div>
+</main>
+<nav><div id="nav">
+ <button data-v="today" aria-current="page"><svg viewBox="0 0 24 24"><path d="M3 11 12 3l9 8v10h-6v-6H9v6H3z"/></svg>今天</button>
+ <button data-v="list"><svg viewBox="0 0 24 24"><path d="M12 22s7-7 7-12a7 7 0 0 0-14 0c0 5 7 12 7 12z"/></svg>縣市</button>
+ <button data-v="map"><svg viewBox="0 0 24 24"><path d="M7 18a5 5 0 1 1 1.5-9.8A6 6 0 0 1 20 11a3.5 3.5 0 0 1-1 7z"/></svg>風雨圖</button>
+ <button data-v="set"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg>設定</button></div></nav>
+
+<script>{
+const C=[['基隆市',25.128,121.742,0],['臺北市',25.038,121.564,0],['新北市',25.012,121.465,0],['桃園市',24.993,121.301,0],['新竹市',24.807,120.969,0],['新竹縣',24.827,121.013,0],['苗栗縣',24.565,120.821,1],['臺中市',24.162,120.647,1],['彰化縣',24.076,120.544,1],['南投縣',23.903,120.691,1],['雲林縣',23.699,120.526,1],['嘉義市',23.481,120.454,2],['嘉義縣',23.459,120.293,2],['臺南市',22.992,120.185,2],['高雄市',22.621,120.312,2],['屏東縣',22.683,120.488,2],['宜蘭縣',24.731,121.763,3],['花蓮縣',23.991,121.620,3],['臺東縣',22.755,121.150,3],['澎湖縣',23.570,119.566,4],['金門縣',24.437,118.319,4],['連江縣',26.158,119.952,4]];
+const REG=['北部','中部','南部','東部','離島'];
+const M=[['gfs_seamless','美國','GFS'],['jma_seamless','日本','JMA'],['ecmwf_ifs025','歐洲','ECMWF']];
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+const st={get(k,d){try{return JSON.parse(localStorage.getItem('wx-'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('wx-'+k,JSON.stringify(v))}catch{}}};
+const API='https://api.open-meteo.com/v1/forecast?timezone=Asia%2FTaipei&wind_speed_unit=ms';
+const CWA='https://opendata.cwa.gov.tw/api/v1/rest/datastore/';
+let P=st.get('place',{i:1}),win=0,D=null,L=null,W=null,O=null,layer='rain',reg=-1,seq=0;
+const tw=(add=0)=>new Date(Date.now()+add*36e5).toLocaleString('sv-SE',{timeZone:'Asia/Taipei'}).replace(' ','T');
+const avg=a=>{a=a.filter(x=>x!=null&&isFinite(x));return a.length?a.reduce((x,y)=>x+y,0)/a.length:null};
+const r0=x=>x==null?'–':Math.round(x),num=x=>{const n=parseFloat(x);return n>-90?n:null};
+const dist=(a,b,c,d)=>Math.hypot(a-c,(b-d)*.91);
+const near=()=>P.i!=null?P.i:C.map((c,i)=>[dist(P.la,P.lo,c[1],c[2]),i]).sort((a,b)=>a[0]-b[0])[0][1];
+const pos=()=>P.i!=null?[C[P.i][1],C[P.i][2]]:[P.la,P.lo];
+async function get(u){const c=new AbortController,t=setTimeout(()=>c.abort(),15000);try{const r=await fetch(u,{signal:c.signal});const j=await r.json().catch(()=>null);if(!r.ok)throw Error(r.status==429?'limit':'http');return j}finally{clearTimeout(t)}}
+// 天氣圖示
+const SUN='<circle cx="24" cy="24" r="9" fill="#ffc21f"/><g stroke="#ffc21f" stroke-width="3.5" stroke-linecap="round"><path d="M24 5v5M24 38v5M5 24h5M38 24h5M10.6 10.6l3.5 3.5M33.9 33.9l3.5 3.5M10.6 37.4l3.5-3.5M33.9 14.1l3.5-3.5"/></g>';
+const CL=(f='#8fc8f0',d=0)=>`<path d="M14 ${36+d}a8 8 0 1 1 2-15.7A10 10 0 0 1 35 19a7.5 7.5 0 0 1-.5 15H14z" transform="translate(0 ${d})" fill="${f}"/>`;
+const DROPS='<g stroke="#2f7fe0" stroke-width="3.2" stroke-linecap="round"><path d="M17 38l-2 5M25 38l-2 5M33 38l-2 5"/></g>';
+function icon(c){let b;if(c==null)b=CL('#c8d3dd');else if(c<=1)b=SUN;else if(c==2)b=`<g transform="translate(-5 -6) scale(.8)">${SUN}</g>`+CL('#a9d5f3',4);else if(c<=48)b=CL('#9fb3c4');else if(c>=95)b=CL('#7f93a8',-4)+'<path d="M26 32l-5 8h5l-3 7" fill="none" stroke="#ffc21f" stroke-width="3.2" stroke-linejoin="round"/>';else b=CL('#7fbbe8',-4)+DROPS;return `<svg class="wi" viewBox="0 0 48 48" aria-hidden="true">${b}</svg>`}
+const code=(h,i)=>{for(const m of['ecmwf_ifs025','gfs_seamless','jma_seamless']){const v=h['weather_code_'+m]?.[i];if(v!=null)return v}return null};
+function span(w){if(!w)return[tw().slice(0,13)+':00',tw(12).slice(0,13)+':00'];const d=tw(24*w).slice(0,10);return[d+'T07:00',d+'T21:00']}
+function cwaPop(ci,a,b){if(!W)return null;const l=W.find(x=>x.locationName==C[ci][0]);const e=l?.weatherElement?.find(x=>x.elementName=='PoP');
+ const v=(e?.time||[]).filter(t=>t.startTime.replace(' ','T')<b&&t.endTime.replace(' ','T')>a).map(t=>+t.parameter.parameterName).filter(isFinite);return v.length?Math.max(...v):null}
+function judge(h,a,b,ci){
+ const ix=h.time.map((t,i)=>t>=a&&t<b?i:-1).filter(i=>i>=0);if(!ix.length)return null;
+ const f=(v,m)=>ix.map(i=>h[v+'_'+m]?.[i]).filter(x=>x!=null);
+ const src=M.map(([m,n,k])=>{const r=f('precipitation',m),p=f('precipitation_probability',m);return{n,k,mm:r.length?r.reduce((x,y)=>x+y,0):null,max:r.length?Math.max(...r):0,pop:p.length?Math.max(...p):null}}).filter(s=>s.mm!=null);
+ src.forEach(s=>s.yes=s.mm>=1);const cp=cwaPop(ci,a,b);if(cp!=null)src.unshift({n:'臺灣',k:'氣象署',pop:cp,mm:null,max:0,yes:cp>=50});
+ const ap=ix.map(i=>avg(M.map(m=>h['apparent_temperature_'+m[0]]?.[i]))).filter(x=>x!=null);
+ const tt=ix.map(i=>avg(M.map(m=>h['temperature_2m_'+m[0]]?.[i]))).filter(x=>x!=null);
+ if(!src.length||!ap.length)return null;
+ const y=src.filter(s=>s.yes).length,pop=avg(src.map(s=>s.pop)),gust=avg(M.map(m=>{const g=f('wind_gusts_10m',m[0]);return g.length?Math.max(...g):null}));
+ const cs=ix.map(i=>code(h,i)).filter(x=>x!=null),rc=y*2>=src.length||pop>=60?2:y||pop>=30?1:0;
+ return{src,y,pop,gust,hard:Math.max(...src.map(s=>s.max)),lo:Math.min(...ap),hi:Math.max(...ap),mid:avg(ap),tlo:tt.length?Math.min(...tt):null,thi:tt.length?Math.max(...tt):null,r:rc,code:rc==2?Math.max(61,...cs):cs.length?cs.sort((p,q)=>p-q)[cs.length>>1]:null}}
+const bodyAdj=()=>+st.get('body',0);
+function outfit(j){const lo=Math.round(j.lo)+bodyAdj(),hi=Math.round(j.hi)+bodyAdj();
+ const inn=hi>=27?['短袖','透氣短袖']:hi>=21?['薄長袖','薄長袖']:hi>=15?['長袖','厚一點的長袖或薄毛衣']:['毛衣','毛衣加貼身保暖衣'];
+ const out=lo>=26?[0,'不用外套']:lo>=22?[1,'薄外套放包包備用']:lo>=18?[2,'薄外套或針織外套']:lo>=14?[3,'風衣或夾克']:lo>=9?[4,'厚外套']:[5,'羽絨衣、圍巾、毛帽'];
+ const coat=['','薄外套備用','薄外套','夾克','厚外套','羽絨衣'][out[0]];
+ return{lv:out[0],hi,full:`穿${inn[1]}，${out[0]>1?'外搭'+out[1]:out[1]}。`,short:out[0]>1?coat:inn[0]+(out[0]?' + '+coat:''),line:inn[0]+(out[0]?' + '+coat:'')}}
+const RW=['不用帶傘','帶折傘備用','建議帶傘'];
+const UMB='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 12a9 9 0 0 1 18 0z" fill="currentColor"/><path d="M12 12v7a2 2 0 0 1-4 0"/></svg>';
+function bear(j,o){const w=j.gust>=13.9;if(j.r==2)return['rain','熊熊撐傘出門'];if(w)return['windy','風很大，熊熊抓緊帽子'];if(o.lv>=4)return['cold','熊熊包得暖暖的'];if(o.lv>=2)return['jacket','熊熊穿上外套'];if(o.hi>=30)return['hot','好熱，熊熊要防曬'];return['wave','天氣不錯，熊熊揮手']}
+function label(){return P.i!=null?C[P.i][0]:'所在地（近'+C[near()][0]+'）'}
+function say(t){$('msg').hidden=!t;$('msg').textContent=t||''}
+function places(){$('place').innerHTML=(P.i==null?`<option value="g">${label()}</option>`:'')+C.map((c,i)=>`<option value="${i}">${c[0]}</option>`).join('');$('place').value=P.i??'g';
+ const fv=st.get('favs',[]);$('fav').setAttribute('aria-pressed',P.i!=null&&fv.includes(P.i));$('fav').textContent=(P.i!=null&&fv.includes(P.i)?'★':'☆')+' 關注';$('fav').hidden=P.i==null;
+ $('favs').innerHTML=fv.filter(i=>i!==P.i).map(i=>`<button data-i="${i}">${C[i][0]}</button>`).join('');
+ $('favl').innerHTML=fv.length?fv.map(i=>`<button data-i="${i}">${C[i][0]} ✕</button>`).join(''):'<span class="s">尚未加入</span>'}
+const UV=u=>u==null?'–':u<3?'低':u<6?'中':u<8?'高':u<11?'過量':'危險';
+function draw(){
+ if(!D)return;const h=D.f.hourly,[a,b]=span(win),j=judge(h,a,b,near());
+ $('seg').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.w==win));
+ if(!j){$('umb').textContent='暫無資料';$('feel').textContent='--';return}
+ const o=outfit(j),windy=j.gust>=13.9,bb=bear(j,o),c=D.c?.current;
+ $('bigic').innerHTML=icon(win?j.code:(c?.weather_code??j.code));$('feel').textContent=win?r0(j.thi):r0(c?.temperature_2m??j.thi);
+ $('range').textContent=win?`白天最高氣溫・體感 ${r0(j.lo)}–${r0(j.hi)}°`:`現在氣溫・體感 ${r0(c?.apparent_temperature??j.mid)}°C`;
+ $('hl').innerHTML=j.thi!=null?`<span class="hi">↑ ${r0(j.thi)}°</span>　<span style="color:var(--tl)">↓ ${r0(j.tlo)}°</span>`:'';
+ $('umb').className='r'+j.r;$('umb').innerHTML=UMB+(j.r==2&&windy?'建議穿雨衣':RW[j.r]);
+ $('mascot').src='img/'+bb[0]+'.png';$('mascot').alt=bb[1];
+ $('wshort').textContent=o.short;$('wear').textContent=o.full+(j.hi-j.lo>=7?'溫差大，洋蔥式穿法最保險。':'');
+ $('why').textContent=(j.y?`${j.src.length} 個預報有 ${j.y} 個說會下雨`:`${j.src.length} 個預報都說雨量不多`)+(j.hard>=10?'，可能有短時大雨，穿防水鞋':'')+(windy?'，陣風強，傘容易開花':'')+'。';
+ const ob=station();
+ $('stats').innerHTML=[['💧','降雨機率',j.pop==null?'–':r0(j.pop)+'%'],['🌬','風速',ob?.ws!=null?ob.ws+' m/s':c?r0(c.wind_speed_10m)+' m/s':'–'],['💦','相對濕度',ob?r0(ob.rh)+'%':c?r0(c.relative_humidity_2m)+'%':'–'],['☀️','紫外線',UV(c?.uv_index)]].map(x=>`<div><span class="s">${x[1]}</span><b>${esc(x[2])}</b></div>`).join('');
+ $('upd').textContent=`${+tw().slice(5,7)}月${+tw().slice(8,10)}日 ${D.at} 更新`;
+ $('nowsrc').textContent=ob?`${ob.n}測站實測 ${ob.at}（氣溫 ${r0(ob.t)}°）`:'風速、濕度為模式即時估計，非測站實測';
+ const s=h.time.findIndex(t=>t>=tw().slice(0,13)+':00'),ix=[...Array(24)].map((_,k)=>s+k).filter(i=>i>=0&&i<h.time.length);
+ $('hours').innerHTML=ix.map((i,k)=>{const p=avg(M.map(m=>h['precipitation_probability_'+m[0]]?.[i])),t=avg(M.map(m=>h['temperature_2m_'+m[0]]?.[i]));return `<div><span class="s">${k?+h.time[i].slice(11,13)+'時':'現在'}</span>${icon(code(h,i))}<b>${r0(t)}°</b><span class="p">${p>=20?r0(p)+'%':''}</span></div>`}).join('');
+ $('vs').textContent=['接下來 12 小時','明天 07:00–21:00','後天 07:00–21:00'][win]+'・'+label();
+ $('vh').textContent=j.y==0?'各國預報一致：不太會下':j.y==j.src.length?'各國預報一致：會下雨':'各國預報看法不同';
+ $('votes').innerHTML=j.src.map(s=>`<div><b>${s.n} <span class="s">${s.k}</span></b><span class="${s.yes?'yes':''}">${s.yes?'會下雨':s.mm>=.2?'零星小雨':'不太會下'}</span><span class="s">${[s.mm!=null?s.mm.toFixed(1)+' 毫米':'',s.pop!=null?r0(s.pop)+'%':''].filter(Boolean).join('・')}</span></div>`).join('');
+ const days=[...new Set(h.time.map(t=>t.slice(0,10)))];
+ $('days').innerHTML=days.map((d,k)=>{const q=judge(h,d+'T07:00',d+'T21:00',near());return q?`<div class="day"><b>${k?(+d.slice(5,7))+'/'+(+d.slice(8))+' ('+'日一二三四五六'[new Date(d+'T12:00').getDay()]+')':'今天'}</b>${icon(q.code)}<span><span class="${q.r?'yes':''}">${RW[q.r].replace('建議','')}</span><br><span class="s">${outfit(q).line}</span></span><i>${r0(q.tlo)}° / <span class="hi">${r0(q.thi)}°</span></i></div>`:''}).join('')}
+function station(){if(!O)return null;const[la,lo]=pos();let best=null;for(const s of O){const g=s.GeoInfo?.Coordinates?.find(c=>c.CoordinateName=='WGS84')||s.GeoInfo?.Coordinates?.[0],t=num(s.WeatherElement?.AirTemperature);if(!g||t==null||+s.GeoInfo?.StationAltitude>600)continue;const d=dist(la,lo,+g.StationLatitude,+g.StationLongitude);if(!best||d<best.d)best={d,n:s.StationName,at:(s.ObsTime?.DateTime||'').slice(11,16),t,rh:num(s.WeatherElement.RelativeHumidity),ws:num(s.WeatherElement.WindSpeed)}}return best&&best.d<.4?best:null}
+const HV='apparent_temperature,temperature_2m,precipitation,precipitation_probability,weather_code';
+async function load(){
+ const n=++seq,[la,lo]=pos(),id=la+','+lo;places();
+ const old=st.get('data2',null);if(old&&old.id==id&&Date.now()-old.ts<432e5){D=old;draw()}else{D=null;$('umb').textContent='讀取中'}
+ const q=`&latitude=${la}&longitude=${lo}`,key=st.get('key','');say('');
+ const[f,c,w,o]=await Promise.allSettled([get(API+q+'&forecast_days=7&models='+M.map(m=>m[0])+'&hourly='+HV+',wind_gusts_10m'),
+  get(API+q+'&current=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,wind_gusts_10m,weather_code,uv_index'),
+  key?get(CWA+'F-C0032-001?Authorization='+encodeURIComponent(key)):null,key?get(CWA+'O-A0003-001?Authorization='+encodeURIComponent(key)):null]);
+ if(n!=seq)return;W=w.value?.records?.location||null;O=o.value?.records?.Station||null;const er=[];
+ if(f.value?.hourly){D={id,ts:Date.now(),at:tw().slice(11,16),f:f.value,c:c.value};st.set('data2',D)}
+ else er.push(f.reason?.message=='limit'?'今天的免費查詢額度用完了':'連不上預報資料，請檢查網路'+(D?`，先顯示 ${D.at} 的資料`:''));
+ if(key&&!W)er.push('氣象署資料讀取失敗，請確認授權碼');
+ say(er.join('。'));if(D)draw();else $('umb').textContent='讀取失敗'}
+async function list(){
+ $('reg').innerHTML=`<button data-r="-1">全台 (22)</button>`+REG.map((r,i)=>`<button data-r="${i}">${r}</button>`).join('');$('reg').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.r==reg));
+ if(L&&Date.now()-L.ts<9e5)return drawList();$('ls').textContent='讀取中…';
+ try{const r=await get(API+`&latitude=${C.map(c=>c[1])}&longitude=${C.map(c=>c[2])}&forecast_days=2&models=${M.map(m=>m[0])}&hourly=${HV}`);L={ts:Date.now(),r};drawList()}
+ catch(e){$('ls').textContent=e.message=='limit'?'今天的免費查詢額度用完了，請晚點再試':'連不上預報資料，請檢查網路後再點一次「縣市」'}}
+function drawList(){const[a,b]=span(0),now=tw().slice(0,13)+':00',d=tw().slice(0,10);
+ const q=L.r.map((x,i)=>{const h=x.hourly,k=h.time.indexOf(now),j=judge(h,a,b,i),dd=judge(h,d+'T00:00',d+'T23:59',i);return j&&{j,t:avg(M.map(m=>h['temperature_2m_'+m[0]]?.[k])),c:code(h,k),dd}});
+ const sh=C.map((c,i)=>i).filter(i=>reg<0||C[i][3]==reg),n=sh.filter(i=>q[i]?.j.r==2).length;
+ $('ls').textContent=`接下來 12 小時${n?'，'+n+' 個縣市建議帶傘':'，都不太需要帶傘'}・點一下看細節`;
+ $('list').innerHTML=sh.map(i=>{const x=q[i];return x?`<button class="cty${i===near()?' on':''}" data-i="${i}"><b>${C[i][0]}</b>${icon(x.c)}<b>${r0(x.t)}°</b><span class="n">${r0(x.dd?.tlo)}° / <span>${r0(x.dd?.thi)}°</span></span><span>›</span><span class="u">${x.j.r?'☂ '+RW[x.j.r]+'・':''}${outfit(x.j).line}</span></button>`:''}).join('')}
+function map(){const[a,b]=pos(),u=`https://embed.windy.com/embed2.html?lat=${a}&lon=${b}&detailLat=${a}&detailLon=${b}&zoom=7&level=surface&overlay=${layer}&product=${layer=='radar'?'radar':layer=='satellite'?'satellite':'ecmwf'}&menu=&message=true&marker=true&calendar=now&type=map&location=coordinates&metricWind=m%2Fs&metricTemp=%C2%B0C&metricRain=mm`;if($('windy').src!=u)$('windy').src=u;$('lay').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.o==layer))}
+function show(v){['today','list','map','set'].forEach(x=>$('v-'+x).hidden=x!=v);$('nav').querySelectorAll('button').forEach(x=>x.dataset.v==v?x.setAttribute('aria-current','page'):x.removeAttribute('aria-current'));scrollTo(0,0);if(v=='list')list();if(v=='map')map()}
+function go(p){P=p;st.set('place',p);load()}
+const on=(id,f)=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(b)f(b)});
+on('nav',b=>show(b.dataset.v));on('seg',b=>{win=+b.dataset.w;draw()});on('lay',b=>{layer=b.dataset.o;map()});
+on('list',b=>{go({i:+b.dataset.i});show('today')});on('reg',b=>{reg=+b.dataset.r;list()});on('favs',b=>go({i:+b.dataset.i}));
+on('favl',b=>{st.set('favs',st.get('favs',[]).filter(i=>i!=b.dataset.i));places()});
+$('fav').onclick=()=>{let f=st.get('favs',[]);f=f.includes(P.i)?f.filter(i=>i!=P.i):[...f,P.i];st.set('favs',f);places()};
+on('body',b=>{st.set('body',+b.dataset.b);$('body').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x==b));draw();L&&drawList()});
+$('body').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.b==st.get('body',0)));
+$('place').onchange=e=>{if(e.target.value!='g')go({i:+e.target.value})};
+$('gps').onclick=()=>{if(!navigator.geolocation)return say('這個瀏覽器不支援定位，請改選縣市');$('gps').textContent='定位中';
+ navigator.geolocation.getCurrentPosition(p=>{$('gps').textContent='定位';const la=+p.coords.latitude.toFixed(2),lo=+p.coords.longitude.toFixed(2);if(la<21.5||la>26.8||lo<117.8||lo>122.5)return say('你目前不在臺灣範圍內，請改選縣市');go({la,lo})},
+ ()=>{$('gps').textContent='定位';say('拿不到定位，請到手機設定允許定位，或直接選縣市')},{timeout:12000,maximumAge:3e5})};
+$('key').value=st.get('key','');
+$('save').onclick=async()=>{st.set('key',$('key').value.trim());$('saved').textContent='更新中…';await load();$('saved').textContent='已儲存'};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&(!D||Date.now()-D.ts>9e5))load()});
+setInterval(()=>{if(!document.hidden)load()},18e5);
+load();
+}</script></body></html>
