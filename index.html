@@ -3,88 +3,163 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>台灣即時天氣</title>
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png"><link rel="icon" href="icon.png">
-<meta name="theme-color" content="#fff6ea"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#fff3cf"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <style>
-:root{color-scheme:light;--bg:#fff6ea;--card:#fff;--ink:#2b2a3a;--soft:#7a7486;--line:#f1e6d6;--or:#ff8a1f;--or2:#ffe7c9;--tl:#22a9b8;--tl2:#dff4f5;--rain:#2f7fe0;--sh:0 6px 18px rgba(170,110,40,.12)}
+/* 配色：奶油黃底，天空藍場景與按鈕，黃色標示目前頁面；藍的深淺隨天氣（body[data-w]）變化 */
+:root{color-scheme:light;--bg:#fdeec0;--card:#fffaec;--well:#f4e6bd;--ink:#1f2d47;--soft:#56607a;--line:#f0e2ba;--hi:#a34d00;--lo:#1b62a3;--rain:#1b62a3;
+--back:#4597d6;--mid:#97cbef;--light:#d6ebfa;--band:#ffd964;--acc:#1c62a5;--acc2:#5aa6e2;--sun1:#ffe58a;--sun2:#ffc933;
+--up:inset 0 1.5px 0 #fff,inset 0 -3px 5px rgba(170,130,40,.13),0 14px 24px -10px rgba(120,92,30,.38),0 3px 6px rgba(120,92,30,.1);
+--up2:inset 0 1.5px 0 rgba(255,255,255,.9),inset 0 -2px 4px rgba(130,100,40,.14),0 6px 10px -4px rgba(120,92,30,.35),0 1px 3px rgba(120,92,30,.12);
+--in:inset 0 3px 6px rgba(120,92,30,.22),inset 0 -1.5px 0 rgba(255,255,255,.9);
+--num:ui-rounded,"SF Pro Rounded","PingFang TC","Noto Sans TC","Noto Sans CJK TC","Microsoft JhengHei",sans-serif}
+body[data-w=hot]{--back:#2f9fdc;--mid:#86cdf2;--light:#d3edfb;--band:#ffc62e;--acc:#12659f;--acc2:#45aae3}
+body[data-w=rain]{--back:#34679f;--mid:#77a7d3;--light:#c5dcf0;--band:#ffe38f;--acc:#1c4f88;--acc2:#5b8fc6}
+body[data-w=drizzle]{--back:#4d8abd;--mid:#96c0e0;--light:#d3e6f5;--band:#ffe07d;--acc:#1f5c93;--acc2:#5f9ed0}
+body[data-w=cold]{--back:#4d74bd;--mid:#9db9ea;--light:#dbe6fa;--band:#ffedb5;--acc:#2a4f98;--acc2:#6c92d8}
+body[data-w=jacket]{--back:#3f88b8;--mid:#92c5e0;--light:#d2e9f4;--band:#ffd873;--acc:#1a5f8c;--acc2:#54a0ca}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "PingFang TC","Noto Sans TC","Noto Sans CJK TC","Microsoft JhengHei",sans-serif;padding-bottom:calc(80px + env(safe-area-inset-bottom))}
-h1,h2,p{margin:0}button,select,input{font:inherit;color:inherit}button{cursor:pointer;min-height:44px}
-:focus-visible{outline:3px solid var(--or);outline-offset:2px}[hidden]{display:none!important}
-main{max-width:520px;margin:auto;padding:calc(10px + env(safe-area-inset-top)) 16px 16px}
-.hd{text-align:center;font-size:24px;font-weight:900;padding:6px 0 12px}
-.card{background:var(--card);border-radius:22px;box-shadow:var(--sh);padding:14px 16px;margin-top:10px}
+body{margin:0;background:linear-gradient(170deg,#fff6d9,#fdebb4 60%,#fbe0a0) fixed,var(--bg);color:var(--ink);font:16px/1.5 "PingFang TC","Noto Sans TC","Noto Sans CJK TC","Microsoft JhengHei",sans-serif;padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+h1,h2,p{margin:0}button,select,input{font:inherit;color:inherit}button{cursor:pointer;min-height:44px;transition:transform .15s,box-shadow .15s}button:active{transform:translateY(1px) scale(.98)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}[hidden]{display:none!important}
+main{max-width:520px;margin:auto;padding:calc(8px + env(safe-area-inset-top)) 16px 16px}
+.card{background:linear-gradient(165deg,#fffefa,var(--card) 45%,#fdf1d0);border-radius:28px;box-shadow:var(--up);padding:14px 16px;margin-top:14px}
 .card h2{font-size:18px;font-weight:900;margin-bottom:8px}.s{color:var(--soft);font-size:13px}
-svg.wi{width:1em;height:1em;vertical-align:middle}
+svg.wi{width:1em;height:1em;vertical-align:middle;overflow:visible;filter:drop-shadow(0 2px 2px rgba(80,70,80,.22))}
+/* 頁首：熊熊從卡片後面探頭 */
+.hd{position:relative;height:92px;margin-bottom:-14px;display:flex;align-items:center;padding:0 4px 8px}.hd h1{font-size:28px;font-weight:900;line-height:1.2}
+.hd img{position:absolute;right:14px;top:4px;height:150px;clip-path:inset(-10px -30px 62px -30px);filter:drop-shadow(0 6px 6px rgba(120,92,30,.25))}
+.hd+*{position:relative;z-index:1}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-</style></head><body>
-<p id="msg" role="status" hidden style="background:#e2553f;color:#fff;padding:10px 16px;margin:0"></p>
 
-<style>
-.loc{display:flex;gap:8px;align-items:center}.loc select{flex:1;appearance:none;border:0;background:none;font-size:22px;font-weight:900;min-height:44px;padding:0 26px 0 28px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 22s7-7 7-12a7 7 0 0 0-14 0c0 5 7 12 7 12z' fill='%232b2a3a'/%3E%3Ccircle cx='12' cy='10' r='2.6' fill='%23fff'/%3E%3C/svg%3E") left center/22px no-repeat}
-.pill{border:0;border-radius:99px;background:var(--or2);color:#b5560a;font-weight:800;padding:0 14px;font-size:14px}
-#fav[aria-pressed=true]{background:var(--or);color:#fff}
-.favs{display:flex;gap:6px;overflow-x:auto;margin-top:2px}.favs button{flex:none;border:0;border-radius:99px;background:#fff;box-shadow:var(--sh);padding:0 14px;min-height:36px;font-size:14px}
-.seg{display:flex;background:#fff;border-radius:99px;padding:4px;margin-top:10px;box-shadow:var(--sh)}.seg button{flex:1;border:0;border-radius:99px;background:none;min-height:38px;font-weight:700;color:var(--soft)}
-.seg [aria-pressed=true]{background:var(--or);color:#fff}
-.hero{display:grid;grid-template-columns:minmax(0,1fr) 46%;align-items:center;position:relative;overflow:hidden;background:linear-gradient(160deg,#fff 40%,#fff1dc)}
-.big{display:flex;align-items:center;gap:6px;font-size:58px;line-height:1;font-weight:900;font-variant-numeric:tabular-nums}.big sup{font-size:22px;margin-left:2px}
-.big svg{width:54px;height:54px}
-#mascot{width:100%;max-height:185px;object-fit:contain;filter:drop-shadow(0 8px 10px rgba(170,110,40,.18))}
-#umb{display:inline-flex;align-items:center;gap:6px;border-radius:99px;padding:6px 14px;font-weight:900;font-size:17px;margin-top:8px;background:#ffe9a8;color:#8a4b00}
-#umb svg{width:22px;height:22px}#umb.r0{background:var(--tl2);color:#11717c}#umb.r2{background:var(--or);color:#fff}
-.wear{display:flex;align-items:center;gap:10px;background:var(--tl2);border-radius:16px;padding:8px 12px;margin-top:8px;grid-column:1/-1}
-.wear svg{flex:none;width:30px;height:30px}.wear b{font-size:17px}
-.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));text-align:center;gap:4px}
-.stats div+div{border-left:1px solid var(--line)}.stats b{display:block;font-size:20px;font-weight:900}.stats svg{width:16px;height:16px}
-.hrs{display:flex;overflow-x:auto;gap:4px;scroll-snap-type:x proximity}.hrs div{flex:none;width:58px;text-align:center;scroll-snap-align:start;padding:4px 0;border-radius:14px}
-.hrs div:first-child{background:var(--or2)}.hrs svg{width:30px;height:30px;display:block;margin:4px auto}.hrs b{font-size:16px}.hrs .p{color:var(--rain);font-size:12px;display:block;height:18px}
-.vt>div{display:grid;grid-template-columns:7em minmax(0,1fr) auto;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}.vt>div:first-child{border:0}
+.loc{display:flex;gap:8px;align-items:center}.loc select{flex:1;appearance:none;border:0;background:none;font-size:23px;font-weight:900;min-height:44px;padding:0 10px 0 30px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cdefs%3E%3CradialGradient id='a' cx='.35' cy='.25' r='.9'%3E%3Cstop stop-color='%2389c6f2'/%3E%3Cstop offset='1' stop-color='%231c62a5'/%3E%3C/radialGradient%3E%3C/defs%3E%3Cpath d='M12 23s8-7.600 8-13a8 8 0 0 0-16 0c0 5.400 8 13 8 13z' fill='url(%23a)'/%3E%3Ccircle cx='12' cy='10' r='3' fill='%23fff8f0'/%3E%3C/svg%3E") left center/25px no-repeat}
+.pill,.favs button,.chips button{flex:none;border:0;border-radius:99px;background:linear-gradient(170deg,#fffefa,#fdf0cd);box-shadow:var(--up2);font-weight:800;padding:0 14px;font-size:14px}
+#fav[aria-pressed=true],.chips [aria-pressed=true],#save{background:linear-gradient(170deg,var(--acc2) -40%,var(--acc) 55%);color:#fff;box-shadow:inset 0 1.5px 0 rgba(255,255,255,.4),inset 0 -2px 4px rgba(0,0,0,.18),0 7px 12px -4px rgba(80,60,60,.45)}
+.favs{display:flex;gap:8px;overflow-x:auto;margin:0 -16px;padding:2px 16px 8px;scrollbar-width:none}.favs:empty{display:none}.favs button{min-height:36px}
+.seg{display:flex;background:var(--well);border-radius:99px;padding:4px;margin-top:6px;box-shadow:var(--in)}.seg button{flex:1;border:0;border-radius:99px;background:none;min-height:38px;font-weight:700;color:var(--soft)}
+.seg [aria-pressed=true]{background:linear-gradient(165deg,var(--sun1),var(--sun2));color:#143f70;font-weight:900;box-shadow:var(--up2)}
+
+/* 主場景：層疊紙雕曲線 + 站在圓台上的熊熊 */
+.stage{position:relative;margin-top:16px;border-radius:32px;box-shadow:var(--up);background:var(--back);padding:16px 10px 10px}
+.scene{position:absolute;inset:0;width:100%;height:100%;border-radius:32px}
+.scene path{filter:drop-shadow(3px 5px 5px rgba(50,45,60,.26))}
+.now{position:relative;z-index:2;width:54%;padding-left:8px;min-height:166px}
+.big{display:flex;align-items:center;gap:4px;font:900 60px/1 var(--num);font-variant-numeric:tabular-nums;letter-spacing:-.03em}.big sup{font-size:21px;letter-spacing:0;align-self:flex-start;margin-top:5px}
+.big svg{width:54px;height:54px;display:block}
+#hl{font-family:var(--num);font-weight:800}.hi{color:var(--hi)}.lo{color:var(--lo)}
+.ped{position:absolute;z-index:1;right:4%;width:42%;bottom:64px;height:52px;pointer-events:none}
+.ped::before,.ped::after{content:"";position:absolute;left:0;right:0;border-radius:50%}
+.ped::before{top:14px;height:38px;background:linear-gradient(90deg,#e0c68c,#fff3cf 35%,#f3dca3 70%,#d3b673);box-shadow:0 12px 14px -4px rgba(40,40,60,.45)}
+.ped::after{top:0;height:38px;background:radial-gradient(ellipse at 45% 35%,#fffdf9,#fff6de 60%,#fbe7b4);box-shadow:inset 0 -1.5px 0 #fff}
+#mascot{position:absolute;z-index:2;right:1.5%;width:47%;top:-12px;height:calc(100% - 80px);object-fit:contain;object-position:center bottom;pointer-events:none;filter:drop-shadow(0 1px 0 rgba(255,255,255,.45)) drop-shadow(-5px 9px 7px rgba(40,40,60,.3))}
+#umb{display:inline-flex;align-items:center;gap:6px;border-radius:99px;padding:7px 14px 7px 11px;font-weight:900;font-size:16px;margin-top:9px;color:#fff;background:linear-gradient(170deg,var(--acc2) -40%,var(--acc) 55%);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.4),inset 0 -2px 4px rgba(0,0,0,.18),0 8px 12px -4px rgba(60,50,60,.5)}
+#umb svg{width:21px;height:21px}
+.wear{position:relative;z-index:3;display:flex;align-items:center;gap:10px;background:linear-gradient(165deg,#fffefa,#fff3d4);border-radius:22px;padding:8px 12px 8px 8px;box-shadow:var(--up2);min-height:62px}
+.wear b{font-size:17px}.dent{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:15px;background:linear-gradient(160deg,var(--light),var(--mid));box-shadow:var(--up2)}.dent svg{width:30px;height:30px;filter:drop-shadow(0 2px 2px rgba(40,50,60,.3))}
+
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:14px;text-align:center}
+.stats div{border-radius:22px;padding:8px 2px 7px;box-shadow:var(--up2);line-height:1.3}
+.stats div:nth-child(1){background:linear-gradient(170deg,#f2f8fd,#bcdaf3)}.stats div:nth-child(2){background:linear-gradient(170deg,#fffbea,#ffe291)}.stats div:nth-child(3){background:linear-gradient(170deg,#f2f8fd,#bcdaf3)}.stats div:nth-child(4){background:linear-gradient(170deg,#fffbea,#ffdb78)}
+.stats svg{width:30px;height:30px;display:block;margin:0 auto 2px;overflow:visible;filter:drop-shadow(0 3px 2px rgba(80,70,90,.25))}.stats b{display:block;font:900 17px/1.25 var(--num);white-space:nowrap}.stats .s{font-size:12px;color:#565060}
+.hrs{display:flex;overflow-x:auto;gap:8px;scroll-snap-type:x proximity;scroll-padding:16px;margin:0 -16px -14px;padding:4px 16px 18px;scrollbar-width:none}
+.hrs div{flex:none;width:60px;text-align:center;scroll-snap-align:start;padding:7px 0 5px;border-radius:21px;box-shadow:var(--up2)}
+.hrs .s{color:#565060}.sun{background:linear-gradient(170deg,#fffbe8,#ffdd80)}.par{background:linear-gradient(170deg,#fffbe9,#c9e3f6)}.cld{background:linear-gradient(170deg,#f8fafc,#d0deec)}.wet{background:linear-gradient(170deg,#eff6fc,#a9cdee)}
+.hrs div:first-child{outline:2.5px solid var(--acc);outline-offset:-2.5px}.hrs div:first-child .s{color:var(--acc);font-weight:900}
+.hrs svg{width:34px;height:34px;display:block;margin:4px auto}.hrs b{font:900 17px/1.2 var(--num)}.hrs .p{color:#1d528f;font:700 12px/18px var(--num);display:block;height:18px}
+.vt{display:grid;gap:12px}.vt>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 8px;align-items:baseline}
+.vt i,.rg{display:block;position:relative;height:10px;border-radius:9px;background:var(--well);box-shadow:var(--in);overflow:hidden}.vt i{grid-column:1/-1}
+.vt i::after,.rg::after{content:"";position:absolute;top:1px;bottom:1px;left:var(--l,1px);width:var(--w);min-width:8px;border-radius:9px;box-shadow:inset 0 1.5px 1px rgba(255,255,255,.6),inset 0 -1.5px 2px rgba(60,50,60,.2)}
+.vt i::after{background:linear-gradient(90deg,#9cc6e6,#3f7fc0)}.rg::after{background:linear-gradient(90deg,#5aa6e2,#a9d3f0 45%,#ffd34d)}
 .yes{color:var(--rain);font-weight:900}
-.day{display:grid;grid-template-columns:5.2em 34px minmax(0,1fr) 6.6em;gap:8px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}.day:first-child{border:0}.day svg{width:30px;height:30px}
-.day i{font-style:normal;font-weight:800;font-variant-numeric:tabular-nums;text-align:right}.hi{color:var(--or)}
-</style>
+.day{display:grid;grid-template-columns:4.7em 36px minmax(0,1fr) 5em;gap:8px;line-height:1.35;align-items:center;padding:9px 0;border-top:1.5px solid var(--line);box-shadow:inset 0 1.5px 0 #fff}.day:first-child{border:0;box-shadow:none}.day svg{width:36px;height:36px}
+.day .t{display:flex;justify-content:space-between;font:800 16px/1.3 var(--num);font-variant-numeric:tabular-nums;margin-bottom:3px}
+
+.chips{display:flex;gap:8px;overflow-x:auto;margin:0 -16px;padding:4px 16px 12px;scrollbar-width:none}.chips button{min-height:40px}
+.tray{padding:6px 16px 12px;margin-top:0}.tray .chips{padding-top:8px}
+#list{display:grid;gap:12px;margin-top:14px}
+.cty{display:grid;grid-template-columns:52px minmax(0,1fr) auto 12px;grid-template-rows:auto auto;column-gap:12px;align-items:center;width:100%;text-align:left;border:0;background:linear-gradient(165deg,#fffefa,#fdf0cd);box-shadow:var(--up);border-radius:24px;padding:10px 14px 10px 10px}
+.cty .ic{grid-row:1/3;width:52px;height:52px;border-radius:18px;display:grid;place-items:center;box-shadow:var(--up2)}.cty .ic svg{width:38px;height:38px}
+.cty b{font-size:18px;font-weight:900;line-height:1.3}.cty .t{font:900 25px/1.1 var(--num);text-align:right}.cty .n{font:700 13px/1.3 var(--num);color:var(--lo);text-align:right;white-space:nowrap}.cty .n span{color:var(--hi)}
+.cty .u{grid-column:2;grid-row:2;font-size:13px;color:var(--soft);line-height:1.4}.cty .n{grid-column:3;grid-row:2}.cty .go{grid-column:4;grid-row:1/3;color:var(--soft);font-size:20px}
+.cty.on{background:linear-gradient(165deg,#fff,var(--light));outline:2.5px solid var(--acc);outline-offset:-2.5px}
+
+#v-map{height:calc(100dvh - 92px - env(safe-area-inset-bottom));display:flex;flex-direction:column;max-width:520px;margin:auto;padding:calc(8px + env(safe-area-inset-top)) 16px 12px}
+#v-map .hd{flex:none}
+.lay{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;background:linear-gradient(165deg,#fffefa,#fdf1d0);border-radius:26px;padding:7px;box-shadow:var(--up);margin-bottom:14px}
+.lay button{border:0;background:none;border-radius:20px;font-size:13px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 0;color:var(--soft)}
+.lay svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}.lay [aria-pressed=true]{background:linear-gradient(165deg,var(--sun1),var(--sun2));color:#143f70;font-weight:900;box-shadow:var(--up2)}
+.frame{flex:1;display:flex;border-radius:28px;padding:7px;background:linear-gradient(165deg,#fffefa,#fbeac0);box-shadow:var(--up)}
+.frame iframe{flex:1;border:0;width:100%;border-radius:22px;background:#cfe0e6}
+
+.body3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}.body3 button{border:0;border-radius:24px;padding:8px 4px 10px;display:flex;flex-direction:column;align-items:center;position:relative;box-shadow:var(--up2)}
+.body3 button:nth-child(1){background:linear-gradient(170deg,#f2f8fd,#b5d5f1)}.body3 button:nth-child(2){background:linear-gradient(170deg,#fffef4,#ffeeb8)}.body3 button:nth-child(3){background:linear-gradient(170deg,#fffbea,#ffd566)}
+.body3 .av{position:relative;width:88px;height:92px;margin-bottom:4px}.body3 .av::before{content:"";position:absolute;left:4px;right:4px;bottom:0;height:24px;border-radius:50%;background:radial-gradient(ellipse at 45% 35%,#fffdf9,#fff6de 60%,#fbe7b4);box-shadow:0 4px 0 #e6cd92,0 9px 8px -2px rgba(80,60,60,.3)}
+.body3 img{position:absolute;inset:-6px 0 6px;width:88px;height:92px;object-fit:contain;object-position:bottom;clip-path:inset(-9px 5px -9px 4px);filter:drop-shadow(-2px 4px 3px rgba(60,50,60,.25))}.body3 b{font-size:16px}.body3 .s{color:#565060;font-size:12px}
+.body3 [aria-pressed=true]{outline:3px solid var(--acc);outline-offset:-3px}
+.body3 [aria-pressed=true]::after{content:"✓";position:absolute;top:-7px;right:-5px;width:28px;height:28px;border-radius:50%;background:linear-gradient(170deg,var(--acc2),var(--acc) 60%);color:#fff;font-weight:900;line-height:28px;box-shadow:var(--up2)}
+.row{display:flex;gap:12px;align-items:flex-start;padding:14px 0;border-top:1.5px solid var(--line);box-shadow:inset 0 1.5px 0 #fff}.row:first-of-type{border:0;box-shadow:none;padding-top:4px}
+.row .dent{width:42px;height:42px}.row .dent svg{width:23px;height:23px;fill:none;stroke:var(--ink);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;filter:none}
+.row b{display:block}#key{width:100%;min-height:48px;border:0;border-radius:18px;padding:0 16px;margin-top:10px;background:var(--well);box-shadow:var(--in)}#key::placeholder{color:var(--soft)}
+#save{width:100%;margin-top:12px;border:0;border-radius:18px;font-weight:900;min-height:48px}a{color:var(--acc);font-weight:700}
+.favl button{border:0;background:linear-gradient(170deg,#fffefa,#fdedc4);box-shadow:var(--up2);border-radius:99px;padding:0 14px;min-height:40px;margin:8px 8px 0 0;font-size:14px;font-weight:700}
+nav{position:fixed;z-index:9;inset:auto 0 calc(8px + env(safe-area-inset-bottom)*.7);pointer-events:none;padding:0 14px}
+nav div{pointer-events:auto;display:flex;max-width:460px;margin:auto;height:72px;padding:6px;gap:4px;border-radius:30px;background:linear-gradient(170deg,#fffefa,#fdefc9);box-shadow:inset 0 1.5px 0 #fff,inset 0 -3px 5px rgba(170,130,40,.13),0 14px 26px -4px rgba(100,78,30,.42),0 2px 5px rgba(100,78,30,.14)}
+nav button{flex:1;border:0;border-radius:24px;background:none;font-size:12.5px;line-height:1.3;font-weight:700;color:var(--soft);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+nav svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+nav [aria-current]{background:linear-gradient(165deg,var(--sun1),var(--sun2));color:#143f70;font-weight:900;box-shadow:var(--up2)}
+</style></head><body data-w="mild">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<radialGradient id="gS" cx=".35" cy=".28" r=".85"><stop stop-color="#fff0ae"/><stop offset=".45" stop-color="#ffc936"/><stop offset="1" stop-color="#f0930f"/></radialGradient>
+<linearGradient id="gC" x1=".3" y1="0" x2=".5" y2="1"><stop stop-color="#fff"/><stop offset=".5" stop-color="#e3eef7"/><stop offset="1" stop-color="#9fc0dc"/></linearGradient>
+<linearGradient id="gG" x1=".3" y1="0" x2=".5" y2="1"><stop stop-color="#f3f5f8"/><stop offset="1" stop-color="#8d9fb3"/></linearGradient>
+<linearGradient id="gR" x1=".3" y1="0" x2=".5" y2="1"><stop stop-color="#dfeaf4"/><stop offset="1" stop-color="#6d92b6"/></linearGradient>
+<linearGradient id="gD" x1=".2" y1="0" x2=".7" y2="1"><stop stop-color="#a9dcff"/><stop offset="1" stop-color="#2b76cf"/></linearGradient>
+<linearGradient id="gT" x1=".2" y1="0" x2=".7" y2="1"><stop stop-color="#9fd2f7"/><stop offset="1" stop-color="#1f6fb8"/></linearGradient>
+<linearGradient id="gV" x1=".2" y1="0" x2=".7" y2="1"><stop stop-color="#ffe9a0"/><stop offset="1" stop-color="#f0a818"/></linearGradient>
+<radialGradient id="gP" cx=".35" cy=".28" r=".85"><stop stop-color="#fff3bd"/><stop offset="1" stop-color="#f5b921"/></radialGradient>
+<radialGradient id="gW" cx=".35" cy=".28" r=".85"><stop stop-color="#fff"/><stop offset="1" stop-color="#dccbbf"/></radialGradient>
+</defs></svg>
+<p id="msg" role="status" hidden style="background:#b83a26;color:#fff;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;margin:0"></p>
 <main id="v-today">
  <div class="loc"><select id="place" aria-label="選擇縣市"></select><button class="pill" id="fav" aria-pressed="false">☆ 關注</button><button class="pill" id="gps">定位</button></div>
- <p class="s" id="upd" style="padding-left:28px"></p>
+ <p class="s" id="upd" style="padding-left:30px;margin-top:-6px"></p>
  <div class="favs" id="favs"></div>
  <div class="seg" id="seg"><button data-w="0" aria-pressed="true">12 小時內</button><button data-w="1">明天</button><button data-w="2">後天</button></div>
- <div class="card hero">
-  <div><div class="big" id="big"><span id="bigic"></span><span id="feel">--</span><sup>°C</sup></div>
-   <p class="s" id="range" style="margin-top:6px">讀取中</p><p id="hl" style="font-weight:800;margin-top:2px"></p>
+ <div class="stage">
+  <svg class="scene" viewBox="0 0 358 250" preserveAspectRatio="none" aria-hidden="true"><defs>
+   <linearGradient id="s0" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fffdf9"/><stop offset="1" stop-color="#fff0c4"/></linearGradient>
+   <linearGradient id="s1" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff6d6"/><stop offset=".7" style="stop-color:var(--band)"/></linearGradient>
+   <linearGradient id="s2" x1="1" y1="0" x2="0" y2="1"><stop style="stop-color:var(--light)"/><stop offset="1" style="stop-color:var(--mid)"/></linearGradient>
+   <linearGradient id="s3" x1="1" y1="0" x2="0" y2="1"><stop style="stop-color:var(--mid)"/><stop offset="1" style="stop-color:var(--back)"/></linearGradient>
+   <clipPath id="sc"><rect width="358" height="250" rx="32"/></clipPath></defs>
+   <g clip-path="url(#sc)">
+    <path d="M0 0H326C346 66 270 104 288 158 302 204 262 250 240 250H0Z" fill="url(#s3)"/>
+    <path d="M0 0H284C304 60 230 98 240 150 250 212 190 250 160 250H0Z" fill="url(#s2)"/>
+    <path d="M0 0H246C264 54 200 90 206 140 212 204 140 240 0 236Z" fill="url(#s1)"/>
+    <path d="M0 0H228C246 50 186 86 190 134 194 188 130 224 0 218Z" fill="url(#s0)"/>
+    <circle cx="209" cy="192" r="8.5" fill="url(#gP)" style="filter:drop-shadow(3px 6px 4px rgba(50,45,60,.35))"/><circle cx="338" cy="30" r="7" fill="url(#gW)" style="filter:drop-shadow(3px 6px 4px rgba(50,45,60,.35))"/>
+   </g></svg>
+  <div class="now"><div class="big" id="big"><span id="bigic"></span><span id="feel">--</span><sup>°C</sup></div>
+   <p class="s" id="range" style="margin-top:7px">讀取中</p><p id="hl" style="margin-top:1px"></p>
    <div id="umb">讀取中</div></div>
+  <div class="ped"></div>
   <img id="mascot" src="img/mild-anim.webp" alt="" width="291" height="307">
-  <div class="wear"><svg viewBox="0 0 48 48"><path d="M17 6 6 12l4 10 4-2v22h20V20l4 2 4-10-11-6c-2 5-12 5-14 0z" fill="#22a9b8"/><path d="M17 6c2 5 12 5 14 0" fill="none" stroke="#fff" stroke-width="2.5"/><path d="M24 12v28" stroke="#fff" stroke-width="2"/></svg><div><p><span class="s">穿著建議</span>　<b id="wshort"></b></p><span id="wear" style="font-size:14px;line-height:1.4;display:block"></span></div></div>
+  <div class="wear"><span class="dent"><svg viewBox="0 0 48 48"><path d="M17 6 6 12l4 10 4-2v22h20V20l4 2 4-10-11-6c-2 5-12 5-14 0z" fill="url(#gT)"/><path d="M17 6c2 5 12 5 14 0" fill="none" stroke="#fff" stroke-width="2.5"/><path d="M24 12v28" stroke="#fff" stroke-width="2"/></svg></span><div><p><span class="s">穿著建議</span>　<b id="wshort"></b></p><span id="wear" style="font-size:14px;line-height:1.4;display:block"></span></div></div>
  </div>
- <p class="s" id="why" style="margin:10px 4px 0"></p>
- <div class="card"><div class="stats" id="stats"></div><p class="s" id="nowsrc" style="text-align:center;margin-top:8px"></p></div>
+ <div class="stats" id="stats"></div>
  <div class="card"><h2>逐時預報</h2><div class="hrs" id="hours"></div></div>
- <div class="card"><h2 style="display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px"><span id="vh">各國預報怎麼說</span><span class="s" id="vs" style="font-weight:400"></span></h2><div class="vt" id="votes"></div></div>
+ <div class="card"><h2 style="display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px"><span id="vh">各國預報怎麼說</span><span class="s" id="vs" style="font-weight:400"></span></h2><div class="vt" id="votes"></div><p class="s" id="why" style="margin-top:12px"></p></div>
  <div class="card"><h2>7 天預報</h2><div id="days"></div><p class="s" style="margin-top:6px">以每天 07:00–21:00 計算，越後面越不準</p></div>
+ <p class="s" id="nowsrc" style="text-align:center;margin-top:14px"></p>
 </main>
 
-<style>
-.chips{display:flex;gap:6px;overflow-x:auto;padding:2px}.chips button{flex:none;border:0;border-radius:99px;background:#fff;padding:0 14px;min-height:38px;font-weight:700;box-shadow:var(--sh)}
-.chips [aria-pressed=true]{background:var(--or);color:#fff}
-.cty{display:grid;grid-template-columns:4.6em 36px 3.2em minmax(0,1fr) 18px;gap:8px;align-items:center;width:100%;text-align:left;border:0;background:none;border-top:1px solid var(--line);padding:8px 4px;font-size:17px}
-.cty:first-child{border:0}.cty b{font-weight:900}.cty svg{width:32px;height:32px}.cty .n{font-size:15px;font-variant-numeric:tabular-nums}.cty .n span{color:var(--or)}
-.cty.on{background:#fff4d6;border-radius:12px}.cty .u{grid-column:1/-1;font-size:13px;color:var(--soft);margin-top:-6px;padding-left:2px}
-</style>
 <main id="v-list" hidden>
- <h1 class="hd">縣市天氣</h1>
- <div class="chips" id="reg"></div>
- <p class="s" id="ls" style="margin:10px 4px 0">讀取中…</p>
- <div class="card" id="list"></div>
+ <div class="hd"><h1>縣市天氣</h1><img src="img/wave.png" alt=""></div>
+ <div class="card tray"><div class="chips" id="reg"></div><p class="s" id="ls">讀取中…</p></div>
+ <div id="list"></div>
 </main>
 
-<style>
-#v-map{height:calc(100dvh - 80px - env(safe-area-inset-bottom));display:flex;flex-direction:column;max-width:520px;margin:auto;padding:calc(10px + env(safe-area-inset-top)) 16px 12px}
-.lay{display:grid;grid-template-columns:repeat(5,1fr);background:#fff;border-radius:18px;padding:4px;box-shadow:var(--sh);margin-bottom:10px}
-.lay button{border:0;background:none;border-radius:14px;font-size:13px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;color:var(--soft)}
-.lay svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.lay [aria-pressed=true]{background:var(--or);color:#fff}
-#v-map iframe{flex:1;border:0;width:100%;border-radius:22px;box-shadow:var(--sh);background:#cfe9f7}
-</style>
 <div id="v-map" hidden>
- <h1 class="hd">風雨圖</h1>
+ <div class="hd"><h1>風雨圖</h1><img src="img/windy.png" alt=""></div>
  <div class="lay" id="lay">
   <button data-o="rain" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z"/></svg>降雨</button>
   <button data-o="wind"><svg viewBox="0 0 24 24"><path d="M3 9h11a3 3 0 1 0-3-3M3 14h15a3 3 0 1 1-3 3M3 19h6"/></svg>風場</button>
@@ -92,33 +167,21 @@ svg.wi{width:1em;height:1em;vertical-align:middle}
   <button data-o="satellite"><svg viewBox="0 0 24 24"><path d="m8 8 8 8M5 11l6-6 3 3-6 6zM13 19l6-6-3-3-6 6zM15 4a5 5 0 0 1 5 5"/></svg>衛星</button>
   <button data-o="temp"><svg viewBox="0 0 24 24"><path d="M10 14V5a2 2 0 0 1 4 0v9a4 4 0 1 1-4 0z"/></svg>氣溫</button>
  </div>
- <iframe id="windy" title="Windy 風雨地圖" loading="lazy"></iframe>
+ <div class="frame"><iframe id="windy" title="Windy 風雨地圖" loading="lazy"></iframe></div>
 </div>
 
-<style>
-.body3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.body3 button{border:2px solid transparent;border-radius:18px;background:#fff8ee;padding:8px 4px;display:flex;flex-direction:column;align-items:center;position:relative}
-.body3 img{width:84px;height:84px;object-fit:contain}.body3 b{font-size:16px}.body3 [aria-pressed=true]{border-color:var(--or);background:#fff}
-.body3 [aria-pressed=true]::after{content:"✓";position:absolute;top:-8px;right:-6px;width:26px;height:26px;border-radius:50%;background:var(--or);color:#fff;font-weight:900;line-height:26px}
-.row{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--line)}.row:first-of-type{border:0}.row svg{flex:none;width:26px;height:26px;fill:none;stroke:var(--ink);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.row b{display:block}#key{width:100%;min-height:46px;border:2px solid var(--line);border-radius:14px;padding:0 12px;margin-top:8px;background:#fff}
-#save{width:100%;margin-top:10px;border:0;border-radius:14px;background:var(--or);color:#fff;font-weight:900}a{color:#c45f00}
-.favl button{border:0;background:var(--or2);border-radius:99px;padding:0 10px;min-height:32px;margin:6px 6px 0 0;font-size:14px}
-nav{position:fixed;inset:auto 0 0;background:#fff;border-radius:22px 22px 0 0;box-shadow:0 -4px 18px rgba(170,110,40,.12);padding-bottom:env(safe-area-inset-bottom)}
-nav div{display:flex;max-width:520px;margin:auto;height:72px}nav button{flex:1;border:0;background:none;font-size:13px;color:var(--soft);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
-nav svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}nav [aria-current]{color:var(--or);font-weight:900}nav [aria-current] svg{fill:var(--or);stroke:var(--or)}
-</style>
 <main id="v-set" hidden>
- <h1 class="hd">設定</h1>
+ <div class="hd"><h1>設定</h1><img src="img/wave.png" alt=""></div>
  <div class="card"><h2>體感與穿著偏好</h2><p class="s">依你的體感調整穿衣建議</p>
-  <div class="body3" id="body" style="margin-top:10px">
-   <button data-b="-3" aria-pressed="false"><img src="img/cold.png" alt=""><b>怕冷</b><span class="s">較易感到冷</span></button>
-   <button data-b="0" aria-pressed="true"><img src="img/jacket.png" alt=""><b>適中</b><span class="s">一般體感</span></button>
-   <button data-b="3" aria-pressed="false"><img src="img/hot.png" alt=""><b>怕熱</b><span class="s">較易感到熱</span></button></div></div>
+  <div class="body3" id="body">
+   <button data-b="-3" aria-pressed="false"><span class="av"><img src="img/cold.png" alt=""></span><b>怕冷</b><span class="s">較易感到冷</span></button>
+   <button data-b="0" aria-pressed="true"><span class="av"><img src="img/jacket.png" alt=""></span><b>適中</b><span class="s">一般體感</span></button>
+   <button data-b="3" aria-pressed="false"><span class="av"><img src="img/hot.png" alt=""></span><b>怕熱</b><span class="s">較易感到熱</span></button></div></div>
  <div class="card">
-  <div class="row"><svg viewBox="0 0 24 24"><path d="M12 22s7-7 7-12a7 7 0 0 0-14 0c0 5 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg><div><b>關注地點</b><span class="s">在「今天」頁按 ☆ 關注加入，點這裡的名稱可移除</span><div class="favl" id="favl"></div></div></div>
-  <div class="row"><svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><div style="flex:1"><b>中央氣象署授權碼（選填）</b><span class="s">加上氣象署縣市預報和最近測站實測。到<a href="https://opendata.cwa.gov.tw/" target="_blank" rel="noopener">開放資料平臺</a>免費申請，只存在這支手機裡。</span>
+  <div class="row"><span class="dent"><svg viewBox="0 0 24 24"><path d="M12 22s7-7 7-12a7 7 0 0 0-14 0c0 5 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg></span><div><b>關注地點</b><span class="s">在「今天」頁按 ☆ 關注加入，點這裡的名稱可移除</span><div class="favl" id="favl"></div></div></div>
+  <div class="row"><span class="dent"><svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></span><div style="flex:1"><b>中央氣象署授權碼（選填）</b><span class="s">加上氣象署縣市預報和最近測站實測。到<a href="https://opendata.cwa.gov.tw/" target="_blank" rel="noopener">開放資料平臺</a>免費申請，只存在這支手機裡。</span>
    <input id="key" type="password" autocomplete="off" placeholder="CWA-…"><button id="save">儲存並更新</button><p class="s" id="saved" role="status"></p></div></div>
-  <div class="row"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg><div><b>資料來源與判斷方式</b>
+  <div class="row"><span class="dent"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg></span><div><b>資料來源與判斷方式</b>
    <p class="s">美國 NCEP GFS、日本氣象廳 JMA、歐洲 ECMWF，經 <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>（CC BY 4.0，限非商業）；地圖由 <a href="https://www.windy.com/?25.053,121.526,5" target="_blank" rel="noopener">Windy.com</a> 提供；臺灣資料來自中央氣象署。</p>
    <p class="s" style="margin-top:6px">模式時段雨量達 1 毫米、或氣象署降雨機率達 50%，算「說會下雨」。過半說會下或平均機率達 60% 建議帶傘；少數說會下或機率達 30% 建議帶折傘。外套看最低體感，內搭看最高體感。</p>
    <p class="s" style="margin-top:6px">颱風、豪雨等警特報請以<a href="https://www.cwa.gov.tw/" target="_blank" rel="noopener">中央氣象署</a>為準。</p></div></div>
@@ -147,10 +210,14 @@ const near=()=>P.i!=null?P.i:C.map((c,i)=>[dist(P.la,P.lo,c[1],c[2]),i]).sort((a
 const pos=()=>P.i!=null?[C[P.i][1],C[P.i][2]]:[P.la,P.lo];
 async function get(u){const c=new AbortController,t=setTimeout(()=>c.abort(),15000);try{const r=await fetch(u,{signal:c.signal});const j=await r.json().catch(()=>null);if(!r.ok)throw Error(r.status==429?'limit':'http');return j}finally{clearTimeout(t)}}
 // 天氣圖示
-const SUN='<circle cx="24" cy="24" r="9" fill="#ffc21f"/><g stroke="#ffc21f" stroke-width="3.5" stroke-linecap="round"><path d="M24 5v5M24 38v5M5 24h5M38 24h5M10.6 10.6l3.5 3.5M33.9 33.9l3.5 3.5M10.6 37.4l3.5-3.5M33.9 14.1l3.5-3.5"/></g>';
-const CL=(f='#8fc8f0',d=0)=>`<path d="M14 ${36+d}a8 8 0 1 1 2-15.7A10 10 0 0 1 35 19a7.5 7.5 0 0 1-.5 15H14z" transform="translate(0 ${d})" fill="${f}"/>`;
-const DROPS='<g stroke="#2f7fe0" stroke-width="3.2" stroke-linecap="round"><path d="M17 38l-2 5M25 38l-2 5M33 38l-2 5"/></g>';
-function icon(c){let b;if(c==null)b=CL('#c8d3dd');else if(c<=1)b=SUN;else if(c==2)b=`<g transform="translate(-5 -6) scale(.8)">${SUN}</g>`+CL('#a9d5f3',4);else if(c<=48)b=CL('#9fb3c4');else if(c>=95)b=CL('#7f93a8',-4)+'<path d="M26 32l-5 8h5l-3 7" fill="none" stroke="#ffc21f" stroke-width="3.2" stroke-linejoin="round"/>';else b=CL('#7fbbe8',-4)+DROPS;return `<svg class="wi" viewBox="0 0 48 48" aria-hidden="true">${b}</svg>`}
+const SUN='<g stroke="#f7ab1c" stroke-width="4.4" stroke-linecap="round"><path d="M24 4.500v4M24 39.500v4M4.500 24h4M39.500 24h4M10.200 10.200l2.800 2.800M35 35l2.800 2.800M10.200 37.800l2.800-2.800M35 13l2.800-2.800"/></g><circle cx="24" cy="24" r="11" fill="url(#gS)"/>';
+const CL=(f='gC',d=0)=>`<path d="M14 36a8 8 0 1 1 2-15.700A10 10 0 0 1 35 19a7.500 7.500 0 0 1-.500 17H14z" transform="translate(0 ${d})" fill="url(#${f})"/>`;
+const DROP=(x,y)=>`<path d="M${x} ${y}c2.200 3 3.200 4.500 3.200 6a3.200 3.200 0 0 1-6.400 0c0-1.500 1-3 3.200-6z" fill="url(#gD)"/>`;
+function icon(c){let b;if(c==null)b=CL('gG');else if(c<=1)b=SUN;else if(c==2)b=`<g transform="translate(-4 -5) scale(.82)">${SUN}</g>`+CL('gC',5);else if(c<=48)b=CL('gG');else if(c>=95)b=CL('gR',-6)+'<path d="M27 29l-8 9h6l-3 8 9-11h-6l4-6z" fill="url(#gS)"/>';else b=DROP(16,34)+DROP(25,37)+DROP(33,34)+CL('gR',-5);return `<svg class="wi" viewBox="0 0 48 48" aria-hidden="true">${b}</svg>`}
+const kind=c=>c==null?'cld':c<=1?'sun':c==2?'par':c<=48?'cld':'wet';
+const SI=['<path d="M24 5c9 12 14 18 14 25a14 14 0 0 1-28 0c0-7 5-13 14-25z" fill="url(#gD)"/><ellipse cx="18" cy="27" rx="3" ry="5" fill="#fff" opacity=".55" transform="rotate(18 18 27)"/>',
+ '<g fill="none" stroke="url(#gT)" stroke-width="6" stroke-linecap="round"><path d="M5 18h23a6 6 0 1 0-6-6M5 28h32a6 6 0 1 1-6 6M8 38h13.010"/></g>',
+ '<path d="M17 8c7 9 10 13 10 19a10 10 0 0 1-20 0c0-6 3-10 10-19z" fill="url(#gV)"/><path d="M34 20c5 6.500 8 9.500 8 14a8 8 0 0 1-16 0c0-4.500 3-7.500 8-14z" fill="url(#gD)"/>',SUN].map(x=>`<svg viewBox="0 0 48 48" aria-hidden="true">${x}</svg>`);
 const code=(h,i)=>{for(const m of['ecmwf_ifs025','gfs_seamless','jma_seamless']){const v=h['weather_code_'+m]?.[i];if(v!=null)return v}return null};
 function span(w){if(!w)return[tw().slice(0,13)+':00',tw(12).slice(0,13)+':00'];const d=tw(24*w).slice(0,10);return[d+'T07:00',d+'T21:00']}
 function cwaPop(ci,a,b){if(!W)return null;const l=W.find(x=>x.locationName==C[ci][0]);const e=l?.weatherElement?.find(x=>x.elementName=='PoP');
@@ -192,22 +259,22 @@ function draw(){
  const o=outfit(j),windy=j.gust>=13.9,bb=bear(j,o),c=D.c?.current;
  $('bigic').innerHTML=icon(win?j.code:(c?.weather_code??j.code));$('feel').textContent=win?r0(j.thi):r0(c?.temperature_2m??j.thi);
  $('range').textContent=win?`白天最高氣溫・體感 ${r0(j.lo)}–${r0(j.hi)}°`:`現在氣溫・體感 ${r0(c?.apparent_temperature??j.mid)}°C`;
- $('hl').innerHTML=j.thi!=null?`<span class="hi">↑ ${r0(j.thi)}°</span>　<span style="color:var(--tl)">↓ ${r0(j.tlo)}°</span>`:'';
+ $('hl').innerHTML=j.thi!=null?`<span class="hi">↑ ${r0(j.thi)}°</span>　<span class="lo">↓ ${r0(j.tlo)}°</span>`:'';
  $('umb').className='r'+j.r;$('umb').innerHTML=UMB+(j.r==2&&windy?'建議穿雨衣':RW[j.r]);
- $('mascot').src=bearSrc(bb[0]);$('mascot').alt=bb[1];
+ document.body.dataset.w=bb[0];if(!$('mascot').src.endsWith(bearSrc(bb[0])))$('mascot').src=bearSrc(bb[0]);$('mascot').alt=bb[1];
  $('wshort').textContent=o.short;$('wear').textContent=o.full+(j.hi-j.lo>=7?'溫差大，洋蔥式穿法最保險。':'');
  $('why').textContent=(j.y?`${j.src.length} 個預報有 ${j.y} 個說會下雨`:`${j.src.length} 個預報都說雨量不多`)+(j.hard>=10?'，可能有短時大雨，穿防水鞋':'')+(windy?'，陣風強，傘容易開花':'')+'。';
  const ob=station();
- $('stats').innerHTML=[['💧','降雨機率',j.pop==null?'–':r0(j.pop)+'%'],['🌬','風速',ob?.ws!=null?ob.ws+' m/s':c?r0(c.wind_speed_10m)+' m/s':'–'],['💦','相對濕度',ob?r0(ob.rh)+'%':c?r0(c.relative_humidity_2m)+'%':'–'],['☀️','紫外線',UV(c?.uv_index)]].map(x=>`<div><span class="s">${x[1]}</span><b>${esc(x[2])}</b></div>`).join('');
+ $('stats').innerHTML=[[0,'降雨機率',j.pop==null?'–':r0(j.pop)+'%'],[1,'風速',ob?.ws!=null?ob.ws+' m/s':c?r0(c.wind_speed_10m)+' m/s':'–'],[2,'濕度',ob?r0(ob.rh)+'%':c?r0(c.relative_humidity_2m)+'%':'–'],[3,'紫外線',UV(c?.uv_index)]].map(x=>`<div>${SI[x[0]]}<b>${esc(x[2])}</b><span class="s">${x[1]}</span></div>`).join('');
  $('upd').textContent=`${+tw().slice(5,7)}月${+tw().slice(8,10)}日 ${D.at} 更新`;
  $('nowsrc').textContent=ob?`${ob.n}測站實測 ${ob.at}（氣溫 ${r0(ob.t)}°）`:'風速、濕度為模式即時估計，非測站實測';
  const s=h.time.findIndex(t=>t>=tw().slice(0,13)+':00'),ix=[...Array(24)].map((_,k)=>s+k).filter(i=>i>=0&&i<h.time.length);
- $('hours').innerHTML=ix.map((i,k)=>{const p=avg(M.map(m=>h['precipitation_probability_'+m[0]]?.[i])),t=avg(M.map(m=>h['temperature_2m_'+m[0]]?.[i]));return `<div><span class="s">${k?+h.time[i].slice(11,13)+'時':'現在'}</span>${icon(code(h,i))}<b>${r0(t)}°</b><span class="p">${p>=20?r0(p)+'%':''}</span></div>`}).join('');
+ $('hours').innerHTML=ix.map((i,k)=>{const p=avg(M.map(m=>h['precipitation_probability_'+m[0]]?.[i])),t=avg(M.map(m=>h['temperature_2m_'+m[0]]?.[i]));return `<div class="${kind(code(h,i))}"><span class="s">${k?+h.time[i].slice(11,13)+'時':'現在'}</span>${icon(code(h,i))}<b>${r0(t)}°</b><span class="p">${p>=20?r0(p)+'%':''}</span></div>`}).join('');
  $('vs').textContent=['接下來 12 小時','明天 07:00–21:00','後天 07:00–21:00'][win]+'・'+label();
  $('vh').textContent=j.y==0?'各國預報一致：不太會下':j.y==j.src.length?'各國預報一致：會下雨':'各國預報看法不同';
- $('votes').innerHTML=j.src.map(s=>`<div><b>${s.n} <span class="s">${s.k}</span></b><span class="${s.yes?'yes':''}">${s.yes?'會下雨':s.mm>=.2?'零星小雨':'不太會下'}</span><span class="s">${[s.mm!=null?s.mm.toFixed(1)+' 毫米':'',s.pop!=null?r0(s.pop)+'%':''].filter(Boolean).join('・')}</span></div>`).join('');
- const days=[...new Set(h.time.map(t=>t.slice(0,10)))];
- $('days').innerHTML=days.map((d,k)=>{const q=judge(h,d+'T07:00',d+'T21:00',near());return q?`<div class="day"><b>${k?(+d.slice(5,7))+'/'+(+d.slice(8))+' ('+'日一二三四五六'[new Date(d+'T12:00').getDay()]+')':'今天'}</b>${icon(q.code)}<span><span class="${q.r?'yes':''}">${RW[q.r].replace('建議','')}</span><br><span class="s">${outfit(q).line}</span></span><i>${r0(q.tlo)}° / <span class="hi">${r0(q.thi)}°</span></i></div>`:''}).join('')}
+ $('votes').innerHTML=j.src.map(s=>`<div><b>${s.n} <span class="s">${s.k}</span></b><span class="${s.yes?'yes':''}">${s.yes?'會下雨':s.mm>=.2?'零星小雨':'不太會下'}</span><i style="--w:${Math.min(98,s.pop??Math.min(95,s.mm*20))}%"></i><span class="s">${[s.mm!=null?'雨量 '+s.mm.toFixed(1)+' 毫米':'',s.pop!=null?'機率 '+r0(s.pop)+'%':''].filter(Boolean).join('・')}</span></div>`).join('');
+ const days=[...new Set(h.time.map(t=>t.slice(0,10)))],Q=days.map(d=>judge(h,d+'T07:00',d+'T21:00',near())),wl=Math.min(...Q.filter(Boolean).map(q=>q.tlo)),wr=Math.max(1,Math.max(...Q.filter(Boolean).map(q=>q.thi))-wl);
+ $('days').innerHTML=days.map((d,k)=>{const q=Q[k];return q?`<div class="day"><b>${k?(+d.slice(5,7))+'/'+(+d.slice(8))+' ('+'日一二三四五六'[new Date(d+'T12:00').getDay()]+')':'今天'}</b>${icon(q.code)}<span><span class="${q.r?'yes':''}">${RW[q.r].replace('建議','')}</span><br><span class="s">${outfit(q).line}</span></span><span><span class="t"><span class="lo">${r0(q.tlo)}°</span><span class="hi">${r0(q.thi)}°</span></span><span class="rg" style="--l:${(q.tlo-wl)/wr*100}%;--w:${(q.thi-q.tlo)/wr*100}%"></span></span></div>`:''}).join('')}
 function station(){if(!O)return null;const[la,lo]=pos();let best=null;for(const s of O){const g=s.GeoInfo?.Coordinates?.find(c=>c.CoordinateName=='WGS84')||s.GeoInfo?.Coordinates?.[0],t=num(s.WeatherElement?.AirTemperature);if(!g||t==null||+s.GeoInfo?.StationAltitude>600)continue;const d=dist(la,lo,+g.StationLatitude,+g.StationLongitude);if(!best||d<best.d)best={d,n:s.StationName,at:(s.ObsTime?.DateTime||'').slice(11,16),t,rh:num(s.WeatherElement.RelativeHumidity),ws:num(s.WeatherElement.WindSpeed)}}return best&&best.d<.4?best:null}
 const HV='apparent_temperature,temperature_2m,precipitation,precipitation_probability,weather_code';
 async function load(){
@@ -231,7 +298,7 @@ function drawList(){const[a,b]=span(0),now=tw().slice(0,13)+':00',d=tw().slice(0
  const q=L.r.map((x,i)=>{const h=x.hourly,k=h.time.indexOf(now),j=judge(h,a,b,i),dd=judge(h,d+'T00:00',d+'T23:59',i);return j&&{j,t:avg(M.map(m=>h['temperature_2m_'+m[0]]?.[k])),c:code(h,k),dd}});
  const sh=C.map((c,i)=>i).filter(i=>reg<0||C[i][3]==reg),n=sh.filter(i=>q[i]?.j.r==2).length;
  $('ls').textContent=`接下來 12 小時${n?'，'+n+' 個縣市建議帶傘':'，都不太需要帶傘'}・點一下看細節`;
- $('list').innerHTML=sh.map(i=>{const x=q[i];return x?`<button class="cty${i===near()?' on':''}" data-i="${i}"><b>${C[i][0]}</b>${icon(x.c)}<b>${r0(x.t)}°</b><span class="n">${r0(x.dd?.tlo)}° / <span>${r0(x.dd?.thi)}°</span></span><span>›</span><span class="u">${x.j.r?'☂ '+RW[x.j.r]+'・':''}${outfit(x.j).line}</span></button>`:''}).join('')}
+ $('list').innerHTML=sh.map(i=>{const x=q[i];return x?`<button class="cty${i===near()?' on':''}" data-i="${i}"><span class="ic ${kind(x.c)}">${icon(x.c)}</span><b>${C[i][0]}</b><span class="t">${r0(x.t)}°</span><span class="n">${r0(x.dd?.tlo)}° / <span>${r0(x.dd?.thi)}°</span></span><span class="go">›</span><span class="u">${x.j.r?'☂ '+RW[x.j.r].replace('建議','')+'・':''}${outfit(x.j).line}</span></button>`:''}).join('')}
 function map(){const[a,b]=pos(),u=`https://embed.windy.com/embed2.html?lat=${a}&lon=${b}&detailLat=${a}&detailLon=${b}&zoom=7&level=surface&overlay=${layer}&product=${layer=='radar'?'radar':layer=='satellite'?'satellite':'ecmwf'}&menu=&message=true&marker=true&calendar=now&type=map&location=coordinates&metricWind=m%2Fs&metricTemp=%C2%B0C&metricRain=mm`;if($('windy').src!=u)$('windy').src=u;$('lay').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.o==layer))}
 function show(v){['today','list','map','set'].forEach(x=>$('v-'+x).hidden=x!=v);$('nav').querySelectorAll('button').forEach(x=>x.dataset.v==v?x.setAttribute('aria-current','page'):x.removeAttribute('aria-current'));scrollTo(0,0);if(v=='list')list();if(v=='map')map()}
 function go(p){P=p;st.set('place',p);load()}
